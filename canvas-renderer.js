@@ -11,7 +11,7 @@ class PaperCanvasRenderer {
   }
   setPixelRatio() {}
   setSize(w, h) {
-    const scale=Math.min(1,900/w,760/h);
+    const scale=Math.min(devicePixelRatio||1,1920/w,1200/h);
     this.canvas.width = Math.max(1,Math.round(w*scale));
     this.canvas.height = Math.max(1,Math.round(h*scale));
     this.version++;
@@ -49,7 +49,7 @@ class PaperCanvasRenderer {
       if (!o.isMesh || o === table) return;
       // Rasterize each rigid, merged cutout once at reading resolution.
       // Its hinge still moves every frame; only its painted interior is reused.
-      const isStamp=(o.material===paper || o.userData.blockPrint) && o.parent!==book;
+      const isStamp=(o.material===paper || o.userData.architecture || o.userData.blockPrint) && o.parent!==book;
       let pose=o.matrixWorld;
       if(isStamp){
         const saved=this.stamps.get(o);
@@ -152,6 +152,8 @@ class PaperCanvasRenderer {
           let color = col
             ? new THREE.Color().fromBufferAttribute(col, ia)
             : mat.color;
+          face.alpha = mat.transparent ? mat.opacity : 1;
+          if(g.attributes.density)face.alpha*=g.attributes.density.getX(ia);
           face.color = "#" + color.clone().multiplyScalar(light).getHexString();
         }
         faces.push(face);
@@ -211,10 +213,12 @@ class PaperCanvasRenderer {
       c.lineTo(C[0], C[1]);
       c.closePath();
       if (!f.im) {
+        c.globalAlpha=f.alpha??1;
         c.fillStyle = c.strokeStyle = f.color;
         c.fill();
         c.lineWidth = 0.5;
         c.stroke();
+        c.globalAlpha=1;
         continue;
       }
       let [u, v, q] = f.src,

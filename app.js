@@ -6,7 +6,7 @@ let current = Math.max(0, parseHash()),
   motion = null,
   drag = null,
   audio = null,
-  sounds = false,
+  sounds = true,
   last = performance.now(),
   shown = -1;
 function rustle() {
@@ -37,8 +37,9 @@ function update(i) {
   $("#hint").textContent = c.hint;
   $("#line").textContent = c.line;
   $("#count").textContent = num(i) + " / 09";
+  $("#destination").textContent = i < chapters.length-1 ? "Next · "+chapters[i+1].title+" →" : "Endnotes →";
   $("#prev").disabled = i === 0;
-  $("#next").disabled=false;$("#next").setAttribute("aria-label",i===chapters.length-1?"Open endnotes":"Next chapter");$("#endnotes").hidden=i!==chapters.length-1;renderMarkers(i);
+  $("#trainRide").ariaLabel=i===chapters.length-1?"Ride to endnotes":"Ride to "+chapters[i+1].title;$("#next").title=i===chapters.length-1?"Open endnotes":"Next station";$("#next").disabled=false;$("#next").setAttribute("aria-label",i===chapters.length-1?"Open endnotes":"Next station: "+chapters[i+1].title);$("#endnotes").hidden=i!==chapters.length-1;renderMarkers(i);
   Array.from($("#dots").children).forEach((d, j) =>
     d.classList.toggle("active", j === i),
   );
@@ -73,11 +74,30 @@ function prop(i, velocity = 6) {
   rustle();
 }
 function openDia(id) {
+  stopExchange();
   document.querySelectorAll("dialog[open]").forEach((d) => d.close());
   $(id).showModal();
 }
 const music=new Audio("assets/after-the-last-page.mp3");music.loop=true;music.volume=.76;
-$("#music").onclick=async()=>{if(music.paused){try{await music.play()}catch{return}}else music.pause();$("#music").setAttribute("aria-pressed",String(!music.paused));$("#music span").textContent=music.paused?"Music off":"Music on"};
+let musicEnabled=true;
+function startSoundscape(){
+ if(musicEnabled && music.paused)music.play().catch(()=>{});
+ ambience.set(sounds,Math.round(position),+$("#mix").value/100);
+}
+function unlockOnGesture(){
+ startSoundscape();
+ if(navigator.userActivation?.hasBeenActive!==false){
+  for(const event of ["click","keydown","pointerup"])document.removeEventListener(event,unlockOnGesture,true);
+ }
+}
+for(const event of ["click","keydown","pointerup"])document.addEventListener(event,unlockOnGesture,true);
+$("#music").onclick=()=>{
+ musicEnabled=!musicEnabled;
+ if(musicEnabled)music.play().catch(()=>{});else music.pause();
+ $("#music").setAttribute("aria-pressed",String(musicEnabled));
+ $("#music span").textContent=musicEnabled?"Music on":"Music off";
+};
+startSoundscape();
 function endnotes(){openDia("#study");$("#topic").value="9";studyPage(9)}
 $("#sourceLink").onclick=$("#endnotes").onclick=endnotes;
 let drawerTimer;
@@ -112,12 +132,12 @@ $("#write").onclick = () => {
   $("#field-authorEssay").focus();
 };
 $("#prev").onclick = () => turnStep(-1);
-$("#next").onclick = () => turnStep(1);
+$("#trainRide").onclick = $("#next").onclick = () => turnStep(1);
 $("#enterSet").onclick=()=>enterEnvironment(!backgroundView.inside);
 $("#envList").onchange=e=>{if(e.target.value!=="")inspectBackground(spreads[Math.round(position)].environment.targets[+e.target.value]);e.target.value=""};
 let previousMix=76;
 $("#muteAll").onclick=()=>{const v=$("#mix");if(+v.value){previousMix=+v.value;v.value=0;}else{v.value=previousMix||76;}v.dispatchEvent(new Event("input"));};
-$("#mix").oninput=e=>{let v=+e.target.value/100;music.volume=v;$("#muteAll").textContent=v?"Mute all":"Unmute";ambience.set(sounds,Math.round(position),v)};
+$("#mix").oninput=e=>{let v=+e.target.value/100;balanceAudio();$("#muteAll").textContent=v?"Mute all":"Unmute";ambience.set(sounds,Math.round(position),v)};
 $("#dismissObject").onclick=clearBackground;
 $("#relatedReading").onclick=()=>reader(Math.round(position));
 $("#quiet").onclick=()=>{let q=document.body.classList.toggle("quietShore");$("#quiet").textContent=q?"Show text":"Hide text";clearBackground()};
@@ -128,7 +148,6 @@ function explore(on){
   $("#orbit").setAttribute("aria-pressed",String(on));
   $("#orbit").textContent=on?"Return to reading":"Explore in 3D";
   $("#orbitTools").hidden=!on;document.body.classList.toggle("exploring",on);
-  document.querySelector(".controls .eyebrow").textContent=on?"USE ARROWS TO TURN":"DRAG THE PAGE TO TURN";
   view=on?-.35:0;elevation=on?.55:.47;magnification=on?1.09:1;
 }
 $("#orbit").onclick=()=>explore(!exploring);
@@ -201,6 +220,7 @@ chapters.forEach((c, i) => {
   s.onclick = b.onclick;
   $("#island").append(s);
 });
+let railPosition = NaN;
 let slider = $("#slider");
 slider.oninput = () => {
   motion = null;
@@ -306,6 +326,14 @@ function frame(now) {
   }
   let i = Math.round(position);
   if (shown !== i) update(i);
+  if (position !== railPosition) {
+    const fraction = position - Math.floor(position);
+    const travel = fraction < .5 ? fraction : fraction - 1;
+    const train = $("#trainRide img");
+    train.style.transform = reduced ? "" : "translateX("+ (travel*230) +"%)";
+    train.style.opacity = reduced ? "1" : String(Math.min(1, Math.abs(fraction-.5)*9));
+    railPosition = position;
+  }
   slider.value = position;
   updateVista(position);drawWorld(position, dt);
   $("#scenicNotes").hidden=!!(motion||drag||$("dialog[open]")||document.body.classList.contains("quietShore"));

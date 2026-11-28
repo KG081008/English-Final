@@ -579,3 +579,13 @@ main{z-index:3}.hint{background:#213b32f5;box-shadow:0 2px 12px #19342a33}
 /* Keep landscape notes outside the central band of model hotspots. */
 .scenicPin.pin0{left:7%;top:38.5%}.scenicPin.pin1{left:93%;top:36%}
 @media(max-width:650px){.scenicPin.pin0{left:6%;top:36.5%}.scenicPin.pin1{left:90%;top:34%}}
+
+/* The train and route share the book's continuous page position. */
+.controls.railway{display:block;width:min(296px,100%);min-width:0;padding:9px 14px 3px;border:1px solid #b7a57c88;border-radius:9px;background:#20362f;color:#fff0cb}
+.railhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.railhead strong{font:700 16px Georgia}.railhead #count{font:600 10px Arial;letter-spacing:.12em;color:#e4c880}
+.railstage{display:flex;align-items:center;gap:7px}.railway :is(#prev,#next){border:1px solid #b3aa8870;background:none;color:inherit;border-radius:50%;height:32px;width:32px;flex:none;font:18px Georgia}.railway #prev:disabled{opacity:.33}
+.railway #trainRide{display:grid;justify-items:center;position:relative;overflow:hidden;background:none;color:inherit;border:0;padding:0 2px 2px;flex:1;min-width:0;border-radius:2px}
+.railway #trainRide img{width:100%;max-width:212px;height:42px;object-fit:contain;display:block;border-bottom:2px solid #a89f89}
+#destination{font:600 11px Georgia;margin-top:3px}.railway button:focus-visible{outline:2px solid #f6ce7d;outline-offset:1px}
+.railway .scrub{width:100%;height:19px}.railway #dots{background:linear-gradient(#b6a778,#b6a778) center / 100% 1px no-repeat}.railway #dots i{background:#20362f}.railway #dots i.active{background:#edbf64}
+@media(max-width:700px){.controls.railway{align-self:flex-end;width:min(100%,345px);padding:5px 10px 1px}.railway .railhead strong{font-size:14px}.railway #trainRide img{height:32px}.railway .scrub{height:16px}}

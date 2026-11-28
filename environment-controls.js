@@ -6,12 +6,30 @@ function enterEnvironment(on){
  document.querySelector("#enterSet").setAttribute("aria-pressed",String(on));
  clearBackground();
 }
+let studyAnchor=null;
+function anchorStudy(button){
+ studyAnchor=button;
+ const panel=document.querySelector("#objectStudy"),r=button.getBoundingClientRect(),gap=9;
+ const rightSide=r.left+r.width/2>innerWidth/2;
+ const x=rightSide?r.left-gap-panel.offsetWidth:r.right+gap;
+ panel.style.left=Math.max(gap,Math.min(x,innerWidth-panel.offsetWidth-gap))+"px";
+ panel.style.top=Math.max(gap,Math.min(r.top-panel.offsetHeight*.2,innerHeight-panel.offsetHeight-gap))+"px";
+ panel.style.bottom="auto";
+}
+window.addEventListener("resize",()=>{if(studyAnchor)anchorStudy(studyAnchor);});
+function resetStudyAnchor(){
+ studyAnchor=null;
+ const style=document.querySelector("#objectStudy").style;
+ for(const key of ["left","top","bottom"])style.removeProperty(key);
+}
 function clearBackground(){
+ resetStudyAnchor();
  backgroundView.selected=null;backgroundView.hover=null; backgroundView.focus.set(0,0,0);
  document.querySelector("#objectStudy").hidden=true;canvas.style.cursor="";
 }
 function inspectBackground(a){
  if(!a)return;
+ resetStudyAnchor();
  a.active=!a.active;a.trigger?.(worldTime);backgroundView.selected=a;
  const point=new THREE.Box3().setFromObject(a.g).getCenter(new THREE.Vector3());
  backgroundView.focus.set(THREE.MathUtils.clamp(point.x*.28,-1.6,1.6),THREE.MathUtils.clamp((point.y-1)*.24,-.22,.66),-.82);
@@ -41,9 +59,17 @@ function environmentSound(){
   const pitch=[890,102,1890,126,294,1036,196,67,82][j],duration=[1.3,2,.42,1.7,2.5,2.1,1.8,3,2.6][j];
   voice.type=j===7?"triangle":"sine";voice.frequency.setValueAtTime(pitch,t);voice.frequency.exponentialRampToValueAtTime(pitch*(j===2?1.45:.91),t+duration*.44);
   env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.085,t+duration*.13);env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  // A quiet answering interval colours each setting under the existing score.
+  if([0,2,4,5,6,8].includes(j)){
+   const reply=ac.createOscillator(),amp=ac.createGain(),at=t+duration*.42;
+   reply.type="sine";reply.frequency.value=pitch*[1.5,1,1.26,1,1.5,1.25,1.33,1,1.5][j];
+   amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(.037,at+.12);
+   amp.gain.exponentialRampToValueAtTime(.0001,at+duration);reply.connect(amp).connect(bus.gain);
+   reply.start(at);reply.stop(at+duration+.03);reply.onended=()=>{reply.disconnect();amp.disconnect();};
+  }
   voice.start(t);voice.stop(t+duration+.03);voice.onended=()=>{voice.disconnect();env.disconnect();};
  },set(enabled,j,level){bus.enabled=enabled;bus.index=j;if(enabled)start();if(!bus.context)return;const t=bus.context.currentTime;
-  if(enabled)bus.context.resume();bus.gain.gain.setTargetAtTime(enabled?level*.27:0,t,.28);
+  if(enabled)bus.context.resume().catch(()=>{});bus.gain.gain.setTargetAtTime(enabled?level*.27:0,t,.28);
   bus.filter.frequency.setTargetAtTime([510,920,1300,760,450,2600,430,620,1800][j],t,.8);
   bus.osc.frequency.setTargetAtTime([196,68,330,84,147,174,131,54,72][j],t,.8);
  }};

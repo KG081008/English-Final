@@ -119,6 +119,13 @@ function buildEnvironment(j,unit){
  // Independent scenery assemblies. Side aisles and courtyards have exposed interiors.
  if(j===0){
   set(0,-3.84,g=>{
+   for(let n=-1;n<=1;n++){
+    const x=n*2.06,h=n===0?3.48:2.91;
+    architecture.archBay(g,x,0,-.16,2.06,h,.29,"#ae705e",5);
+    for(const side of [-1,1])architecture.column(g,x+side*.84,.22,h*.53,.092,"#c18b70");
+    architecture.cornice(g,x,h+.065,-.20,2.09,.99);
+    for(let k=0;k<8;k++)box(g,x-.91+k*.26,h+.34,-.20,.13,.27,.17,"#cfaa82");
+   }
    for(let x of [-2.06,2.06]){archway(g,x,-.44,2.31,2.86,vermilion);arch(g,x,.07,-.5,2.13,2.72,ochre);painted(g,"libraryGlass",x,1.03,-.42,1.89,1.81,.085);painted(g,"stars",x,2.27,-.43,1.48,.54,.065);
     for(let k=-2;k<=2;k++)rod(g,x+k*.34,.12,-.39,x+k*.34,2.18,-.39,.03,brass);}
    const vault=live(g,0,2.64,-.75,p=>{for(let n=0;n<36;n++){let a=n*2.4;ell(p,Math.cos(a)*(1+n*.094),Math.sin(a)*.46,Math.sin(a)*(1+n*.028),.034,.034,.032,brass);}});

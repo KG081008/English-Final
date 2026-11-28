@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>The Art of Dying · A Pop-Up Atlas</title>
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href="assets/laila-icon.png" type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="assets/laila-icon.png" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -29,15 +32,15 @@
         <div>The Art of Dying<small>A POP-UP ATLAS</small></div>
       </div>
       <nav>
-        <button id="music" aria-label="Play or pause background music" aria-pressed="false">♫ <span>Music off</span></button><button id="write">My essay</button
+        <button id="music" aria-label="Play or pause background music" aria-pressed="true">♫ <span>Music on</span></button><button id="write">My essay</button
         ><button id="reset" aria-label="Reset view">
           ↺ <span>Reset view</span></button
         ><button
           id="sound"
           aria-label="Toggle page sounds"
-          aria-pressed="false"
+          aria-pressed="true"
         >
-          ♩ <span>Sound off</span></button
+          ♩ <span>Sound on</span></button
         ><button id="map">⌖ <span>Map</span></button>
       </nav>
     </header>
@@ -61,25 +64,10 @@
         <p id="line"></p>
         <button id="endnotes" hidden>Notes &amp; sources ↗</button><button id="read">Read this page <b>↗</b></button> <button id="playLines">Play scene ▷</button>
       </div>
-      <section class="controls">
-        <div class="eyebrow">DRAG THE PAGE TO TURN</div>
-        <div class="turn">
-          <button id="prev" aria-label="Previous chapter">←</button>
-          <div class="scrub">
-            <div id="dots"></div>
-            <input
-              id="slider"
-              aria-label="Scrub through chapters"
-              type="range"
-              min="0"
-              max="8"
-              step=".001"
-              value="0"
-            />
-          </div>
-          <button id="next" aria-label="Next chapter">→</button>
-        </div>
-        <small id="count"></small>
+      <section class="controls railway" aria-label="Mumbai Local Train chapter navigation">
+        <div class="railhead"><strong>Mumbai Local Train</strong><small id="count"></small></div>
+        <div class="railstage"><button id="prev" aria-label="Previous station" title="Previous station">←</button><button id="trainRide" aria-label="Ride to next station"><img src="assets/local-train.svg" alt="" draggable="false"><span id="destination"></span></button><button id="next" aria-label="Next station" title="Next station">→</button></div>
+        <div class="scrub"><div id="dots"></div><input id="slider" aria-label="Scrub through stations" type="range" min="0" max="8" step=".001" value="0"></div>
       </section>
     </footer>
     <div class="backdrop" hidden></div>
@@ -153,7 +141,7 @@
     <script src="my-essay.js"></script>
     <script src="study.js"></script>
     <script src="canvas-renderer.js"></script>
-    <script src="margins.js"></script><script src="sets.js"></script><script src="assets/surface-swatches.js"></script><script src="assets/ink-grain.js"></script><script src="environments.js"></script><script src="miniature.js"></script><script src="theatre.js"></script><script src="world.js"></script>
+    <script src="margins.js"></script><script src="sets.js"></script><script src="assets/surface-swatches.js"></script><script src="assets/ink-grain.js"></script><script src="environments.js"></script><script src="architecture.js"></script><script src="miniature.js"></script><script src="theatre.js"></script><script src="supporting-cast.js"></script><script src="nature.js"></script><script src="world.js"></script>
     <script src="environment-controls.js"></script><script src="horizon.js"></script><script src="exchanges.js"></script><script src="app.js"></script>
   </body>
 </html>

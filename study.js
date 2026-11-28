@@ -9,7 +9,7 @@ const topics = [
   "Characters & time",
   "Symbols & visual art",
   "The immortality experiment",
-  "Written analysis",
+  "Reflection",
   "Quotation archive",
   "My personal review",
   "Peer review",
@@ -30,6 +30,7 @@ function studyPage(i) {
       n = el("textarea", "");
     n.id = "field-" + k;
     l.htmlFor = n.id;
+    n.value = k === "authorEssay" ? publishedEssay : "";
     try {
       n.value =
         localStorage.getItem("laila-" + k) ??
@@ -120,7 +121,7 @@ function studyPage(i) {
     el("p", "").id = "answer";
   }
   if (i === 5) {
-    el("h3", "My written analysis");
+    el("h3", "Reflection");
     el(
       "p",
       "Write your independent analysis here. Export a text copy to move it between browsers or devices.",

@@ -108,7 +108,7 @@ function batch(g) {
   g.updateWorldMatrix(true, true);
   let inv = g.matrixWorld.clone().invert();
   g.traverse((o) => {
-    if (!o.isMesh || o.userData.dynamicWater || o.material.map || o.material === paper) return;
+    if (!o.isMesh || o.userData.architecture || o.userData.liveSurface || o.userData.dynamicWater || o.material.map || o.material === paper) return;
     let geom = o.geometry.index
       ? o.geometry.toNonIndexed()
       : o.geometry.clone();
@@ -420,29 +420,23 @@ function house(p, x, z, w, h, c) {
 }
 function tree(p, x, z, h, palm) {
   let q = grp(p, x, 0, z);
-  beam(q, 0, 0, 0, 0.1, h * 0.78, 0, h * 0.065, wood);
   if (palm) {
-    for (let k = 0; k < 7; k++) {
-      let b = grp(q, 0.1, h * 0.77, 0);
-      b.rotation.y = k * 0.9;
-      form(
-        b,
-        0,
-        0,
-        0,
-        [
-          [0, 0],
-          [0.27 * h, 0.14 * h],
-          [0.5 * h, -0.04 * h],
-          [0.57 * h, -0.26 * h],
-          [0.35 * h, -0.08 * h],
-          [0.19 * h, -0.05 * h],
-        ],
-        k % 2 ? sage : pine,
-      );
-      beam(b, 0, 0, 0.05, 0.4 * h, 0.015 * h, 0.05, 0.019, cream);
+    const crown=h*.83;
+    architecture.rib(q,[[0,0,0],[.02*h,h*.27,0],[.10*h,h*.61,0],[.15*h,crown,.03*h]],h*.037,wood);
+    for(let k=0;k<8;k++){
+      const frond=grp(q,.15*h,crown,.03*h);frond.rotation.y=k*2.40;
+      const tip=h*(.45+.06*Math.sin(k));
+      const height=u=>h*(.20*Math.sin(Math.PI*u)-.19*u*u);
+      architecture.rib(frond,[[0,0,0],[tip*.34,height(.34),0],[tip*.70,height(.7),0],[tip,height(1),0]],h*.011,sage,9);
+      for(let n=1;n<11;n++){const u=n/11,span=h*(.11*Math.sin(Math.PI*u)+.025);
+       for(const side of [-1,1]){
+        const blade=botanicalBlade(frond,u*tip,height(u),0,span*.26,span*.17,side*1.08,span*1.65,k%2?pine:sage);
+        blade.rotation.z=-.38;
+       }
+      }
     }
   } else {
+    beam(q,0,0,0,.1,h*.78,0,h*.065,wood);
     for (let k = 0; k < 4; k++) {
       let a = k * 2.4;
       let m = stone(
@@ -458,13 +452,7 @@ function tree(p, x, z, h, palm) {
   }
 }
 function flower(p, x, z) {
-  for (let k = 0; k < 4; k++) {
-    let u = x + (k - 1.5) * 0.12,
-      h = 0.16 + (k % 3) * 0.1;
-    beam(p, u, 0, z, u + 0.045, h, z, 0.024, pine);
-    let o = stone(p, u + 0.045, h, z, 0.1, k % 2 ? "#e6a487" : gold);
-    o.scale.z = 0.4;
-  }
+  for(let k=0;k<3;k++)blossom(p,x+.16*(k-1),z+.09*Math.sin(k*2.4),.32+.12*(k%2),["#d37b70","#e4a25d","#be5963"][k]);
 }
 let imageTex = new T.TextureLoader().load(ATLAS.src);
 imageTex.colorSpace = T.SRGBColorSpace;
@@ -620,9 +608,19 @@ function sceneSet(j, unit) {
       });
     const g = focal;
     box(g, 0, 1.37, 0, 4.4, 0.26, 1.6, wood);
-    for (let x of [-1.62, 1.62]) box(g, x, 0.63, 0, 0.58, 1.3, 1.19, "#805949");
+    for(const x of [-1.79,1.79])for(const z of [-.59,.59]){
+      architecture.turn(g,x,0,z,[[.13,0],[.15,.07],[.085,.15],[.10,.78],[.15,.87],[.13,.96],[.16,1.05],[.16,1.28]],"#805949");
+    }
+    box(g,0,1.19,.64,4.16,.21,.16,"#795340");
+    for(const x of [-1.63,1.63]){box(g,x,1.06,.62,.76,.29,.25,wood);box(g,x,1.06,.76,.13,.038,.05,gold);}
+    for(const x of [-1.35,-1.05]){const roll=cone(g,x,1.58,-.48,.085,.60,cream,16,.085);roll.rotation.z=Math.PI/2;}
+
     sheets(g, -1.34, 1.54, 0, 6);
-    cone(g, 1.5, 1.72, 0, 0.19, 0.42, ink, 8, 0.13);
+    architecture.turn(g,1.5,1.50,0,[[.14,0],[.18,.045],[.18,.21],[.10,.26],[.085,.32],[.10,.34]],ink);
+    for(let k=0;k<12;k++){
+      const u=k/12,x=1.62+u*.26,y=2.02+u*.55,l=.13*Math.sin(Math.PI*u)+.025;
+      for(const side of [-1,1])architecture.rib(g,[[x,y,.006],[x+side*l*.53,y+.04,0],[x+side*l,y+.09,0]],.018,cream,5);
+    }
     beam(g, 1.5, 1.8, 0, 1.91, 2.6, 0, 0.05, gold);
     let stamp = grp(g, 0.35, 1.5, 0);
     box(stamp, 0, 0.22, 0, 1.06, 0.22, 0.55, terr);
@@ -633,9 +631,21 @@ function sceneSet(j, unit) {
     markerHeight = 2.25;
   } else if (j === 1) {
     const g = focal;
-    detailFacade(g, 3.75, 2.7, "#9fae9e");
-    box(g, 0, 2.87, 0, 4.1, 0.22, 1.55, cream);
-    arch(g, 0, 0.02, 0.69, 1.52, 1.65, ink);
+    const hospital=grp(g);
+    for(const side of [-1,1]){
+      const wing=grp(hospital,side*1.51,0,-.22);
+      box(wing,0,1.22,0,1.43,2.44,1.47,"#cbc7ae");
+      for(const dx of [-.34,.34])for(const y of [.78,1.82])architecture.sash(wing,dx,y,.758,.46,.74,architecture.teal);
+      architecture.cornice(wing,0,2.47,0,1.52,1.53);
+      architecture.tiledRoof(wing,1.65,1.63,2.64,.30);
+    }
+    box(hospital,0,1.4,-.23,1.65,2.8,1.44,"#dbcdb1");
+    for(const side of [-1,1])architecture.column(hospital,side*.81,.97,1.78,.105,cream);
+    architecture.archBay(hospital,0,1.30,.68,1.90,.91,.39,"#d3bfa0");
+    architecture.cornice(hospital,0,2.27,.79,2.1,.78);
+    for(let r=0;r<3;r++)box(hospital,0,2.80+r*.093,-.08,1.88-r*.25,.11,1.40-r*.14,cream);
+    architecture.finish(hospital);
+    box(g,0,.76,.51,1.42,1.48,.06,"#5f6257");
     for (let side of [-1, 1]) {
       let h = grp(g, side * 0.68, 0.04, 0.8);
       box(h, -side * 0.33, 0.71, 0, 0.64, 1.4, 0.09, sage);
@@ -665,7 +675,8 @@ function sceneSet(j, unit) {
     markerHeight = 2;
   } else if (j === 2) {
     const g = focal;
-    cone(g, 0, 1.3, 0, 0.34, 2.6, wood, 8, 0.19);
+    architecture.rib(g,[[-.18,.02,0],[-.09,.76,.08],[.12,1.37,0],[0,2.08,-.09],[.15,2.60,0]],.21,wood);
+    for(let k=0;k<6;k++){const a=k*1.05;architecture.rib(g,[[-.10,.45,0],[.22*Math.cos(a),.16,.24*Math.sin(a)],[.59*Math.cos(a),.03,.58*Math.sin(a)]],.057,wood,8);}
     for (let k = 0; k < 12; k++) {
       let a = k * 2.4,
         x = Math.cos(a) * (1.1 + (k % 3) * 0.25),
@@ -717,7 +728,17 @@ function sceneSet(j, unit) {
       }
       box(g, 0, h + 0.07, 0, w * 1.08, 0.14, 1.34, ink);
     }
-    flats(focal, 2.6, 4.0, "#ab9394");
+    const towerBody=grp(focal);
+    box(towerBody,0,1.99,-.12,2.12,3.98,1.45,"#bc9e96");
+    for(let level=0;level<5;level++){
+      const y=.50+level*.71;architecture.sash(towerBody,-.50,y+.11,.641,.55,.43);
+      architecture.sash(towerBody,.47,y+.11,.641,.62,.46,architecture.teal);
+      const x=level%2?.49:-.47;
+      box(towerBody,x,y-.18,.855,1.06,.102,.65,cream);architecture.rail(towerBody,x,y-.125,1.16,1.03,.29);
+    }
+    for(const x of [-.20,-.06,.08])box(towerBody,x,2.11,.70,.052,4.16,.16,"#dcc5a5");
+    for(let k=0;k<3;k++)box(towerBody,0,4.00+k*.12,-.11,2.16-k*.28,.13,1.53-k*.15,cream);
+    architecture.cornice(towerBody,0,.64,.80,2.31,.65);architecture.finish(towerBody);
     sign(focal, 0, 0.36, 0.85, 2.32, 0.36, "STAR GARDEN HEIGHTS", plum, cream);
     for (let k = 0; k < 5; k++)
       staticSet(-5 + k * 1.49, -2.1 - (k % 2) * 0.6, (q) =>
@@ -729,26 +750,25 @@ function sceneSet(j, unit) {
         ),
       );
     staticSet(-3.0, 1.64, (q) => {
-      for (let k = 0; k < 3; k++)
-        box(
-          q,
-          k * 0.62,
-          0.27 + (k % 2) * 0.16,
-          0,
-          0.58,
-          0.52 + (k % 2) * 0.3,
-          0.6,
-          wood,
-        );
+      for(let k=0;k<3;k++){
+        const parcel=grp(q,k*.60,0,.028*Math.sin(k)),h=.52+k%2*.28;
+        parcel.rotation.y=[-.065,.04,-.028][k];
+        architecture.polygon(parcel,[[-.29,.018],[-.27,0],[.285,.014],[.29,h-.036],[.26,h],[-.285,h-.01]],.59,["#b18b62","#a47f58","#bd9a6e"][k],0,0,-.30,.007);
+        box(parcel,.044,h+.007,-.004,.084,.012,.58,"#d0b287");
+        box(parcel,.044,h-.075,.302,.083,.15,.012,"#ccb18c");
+        box(parcel,-.15,h*.52,.307,.138,.093,.01,"#dfcaa5");
+      }
     });
     markerHeight = 3.3;
   } else if (j === 4) {
     for (let k = 0; k < 3; k++)
       staticSet(-5.4 + k * 1.45, -1.9, (q) => {
         let h = 1.55 + k * 0.44;
-        box(q, 0, h / 2, 0, 1.3, h, 0.18, ["#775e7a", "#a06b73", "#85637d"][k]);
-        for (let r = 0; r < 3; r++)
-          window(q, 0, 0.35 + r * 0.43, 0.12, 0.59, 0.31);
+        const wall=["#916a71","#b47973","#986e77"][k];
+        for(let r=0;r<2;r++)architecture.archBay(q,0,.13+r*h*.47,-.22,1.29,h*.48,.34,wall,2);
+        for(let x of [-.52,.52])architecture.column(q,x,.53,h*.53,.064,cream);
+        box(q,0,h*.56,.21,1.43,.10,1.03,wood);architecture.rail(q,0,h*.56+.07,.68,1.36,.32,gold);
+        architecture.cornice(q,0,h+.12,-.05,1.42,.91);
       });
     staticSet(-3.35, 0.32, (q) => {
       cone(q, 0, 0.86, 0, 1.03, 0.13, plum, 12, 1.03);
@@ -757,72 +777,20 @@ function sceneSet(j, unit) {
         cone(q, -0.61 + k * 0.32, 1.02, 0.09, 0.09, 0.26, "#b2b8a8", 6, 0.115);
     });
     const g = focal;
-    cone(g, 0, 0.26, 0, 1.58, 0.4, "#9b888e", 10, 1.74);
+    architecture.turn(g,0,0,0,[[.04,.065],[.95,.065],[1.13,.13],[1.43,.22],[1.55,.42],[1.54,.48],[1.43,.49],[1.32,.33],[.93,.24],[.02,.24]],"#a39293");
     let cig = grp(g);
-    beam(cig, -1.28, 0.63, 0, 0.77, 1.4, 0, 0.31, cream);
-    beam(cig, -1.48, 0.56, 0, -0.9, 0.77, 0, 0.32, wood);
-    beam(cig, 0.67, 1.37, 0, 0.87, 1.45, 0, 0.33, terr);
-    for (let k = 0; k < 6; k++) {
-      let y = 1.43 + k * 0.32,
-        x = 0.84 + Math.sin(k) * 0.25;
-      let w = form(
-        g,
-        x,
-        y,
-        0,
-        [
-          [0, 0],
-          [-0.18, 0.19],
-          [0.05, 0.45],
-          [0.25, 0.57],
-          [0.09, 0.29],
-        ],
-        k % 2 ? "#d3b7c2" : "#b5a8bc",
-      );
-      parts.push(w);
+    architecture.rib(cig,[[-1.28,.63,0],[0,1.11,0],[.77,1.4,0]],.16,cream);
+    architecture.rib(cig,[[-1.48,.56,0],[-1.2,.66,0],[-.9,.77,0]],.163,wood);
+    architecture.rib(cig,[[.65,1.35,0],[.78,1.40,0],[.87,1.45,0]],.154,terr,6);
+    for(let k=0;k<13;k++){
+      const ang=k*2.4;let ash=stone(cig,.82+.071*Math.cos(ang),1.444+.083*Math.sin(ang),.14*Math.sin(k),.061,k%3?"#928580":"#d57c4d");ash.scale.y=.58;
     }
     markerHeight = 1.78;
   } else if (j === 5) {
     const g = focal;
-    steps(g, 4.3, 4);
-    box(g, 0, 1.23, -0.2, 3.48, 1.88, 1.5, "#b96950");
-    arch(g, 0, 0.55, 0.57, 1.19, 1.6, ink);
-    for (let x of [-1.68, -0.76, 0.76, 1.68])
-      cone(g, x, 1.33, 0.73, 0.11, 2.19, terr, 8, 0.13);
-    for (let k = 0; k < 2; k++) {
-      let w = 2.52 - k * 0.48,
-        y = 2.27 + k * 0.64;
-      form(
-        g,
-        0,
-        y,
-        -1,
-        [
-          [-w, 0.32],
-          [-w + 0.2, 0.02],
-          [-0.88, 0.32],
-          [0, 0.7],
-          [0.88, 0.32],
-          [w - 0.2, 0.02],
-          [w, 0.32],
-          [w * 0.83, -0.16],
-          [-w * 0.83, -0.16],
-        ],
-        k ? pine : "#496a60",
-        2.18 - 0.29 * k,
-      );
-      beam(
-        g,
-        -w * 0.83,
-        y - 0.1,
-        1.09 - k * 0.29,
-        w * 0.83,
-        y - 0.1,
-        1.09 - k * 0.29,
-        0.06,
-        gold,
-      );
-    }
+    const mainHall=grp(g);
+    architecture.shrine(mainHall,3.79,2.20,1.91);
+    architecture.finish(mainHall);
     for (let x of [-1.24, 1.24]) {
       let q = grp(g, x, 2.18, 1.04);
       beam(q, 0, 0, 0, 0, -0.28, 0, 0.03, wood);
@@ -836,17 +804,29 @@ function sceneSet(j, unit) {
         box(q, 0, 1.1, 0, 1.05, 0.1, 0.54, pine);
       });
     staticSet(-3, 0.44, (q) => {
-      cone(q, 0, 0.48, 0, 0.51, 0.93, "#a99782", 8, 0.38);
+      architecture.turn(q,0,0,0,[[.39,0],[.40,.07],[.30,.11],[.22,.18],[.20,.48],[.29,.51],[.36,.62],[.42,.82],[.39,.87],[.32,.91]],"#91816b");
+      for(const side of [-1,1])architecture.rib(q,[[side*.33,.73,0],[side*.51,.75,0],[side*.53,.87,0],[side*.44,.88,0],[side*.40,.82,0]],.034,"#aa916d",12);
       candles(q, -0.45, 0.39);
     });
     markerHeight = 2.8;
   } else if (j === 6) {
     const g = focal;
     box(g, -1.43, 1.52, 0, 1.38, 3.04, 0.18, "#c59d87");
-    box(g, 1.39, 1.52, 0, 1.35, 3.04, 0.18, "#d4b39b");
+    // Cut away the right wall below the cornice to reveal the living room.
+    box(g,1.39,.38,0,1.35,.76,.18,"#d4b39b");box(g,2.02,1.52,0,.11,3.04,.19,wood);
     box(g, 0, 2.89, 0, 1.58, 0.29, 0.18, "#ceaa95");
     for (let a of [-0.76, 0.76]) box(g, a, 1.37, 0.12, 0.14, 2.74, 0.26, wood);
     box(g, 0, 2.73, 0.13, 1.67, 0.13, 0.25, wood);
+    const interior=grp(g);
+    box(interior,0,.085,-.91,4.19,.16,2.01,wood);
+    box(interior,-2.04,1.52,-.99,.155,3.04,1.98,"#b88f79");
+    box(interior,0,1.35,-1.94,4.12,2.68,.14,"#caaa91");
+    architecture.sash(interior,-.47,1.45,-1.84,.98,1.20,architecture.teal);
+    architecture.cornice(interior,0,3.07,-.09,4.32,.61);
+    architecture.sash(interior,-1.46,1.80,.12,.68,1.01,architecture.teal);
+    architecture.sash(interior,1.27,1.77,-1.81,.74,1.12,architecture.teal);
+    box(interior,1.32,.67,-.99,1.10,.19,.65,"#b18879");for(const x of [.91,1.72])box(interior,x,.40,-.99,.09,.54,.47,wood);
+    architecture.finish(interior);
     let h = grp(g, -0.67, 0, 0.16);
     box(h, 0.64, 1.32, 0, 1.28, 2.62, 0.1, "#64807b");
     for (let y of [0.72, 1.94])
@@ -854,7 +834,14 @@ function sceneSet(j, unit) {
     stone(h, 1.12, 1.29, 0.16, 0.083, gold);
     parts.push(h);
     staticSet(-2.95, -0.2, (q) => {
-      box(q, 0, 0.57, 0, 2.34, 0.56, 0.96, "#926471");
+      box(q,0,.47,0,2.34,.32,.96,"#825766");
+      for(const x of [-.71,0,.71]){
+       const cushion=mesh(q,new T.SphereGeometry(1,18,12),"#b98282",x,.66,.055);
+       cushion.scale.set(.39,.15,.43);
+       const seam=[];for(let n=0;n<=24;n++){const a=n*Math.PI/12;seam.push([x+.378*Math.cos(a),.68,.055+.417*Math.sin(a)]);}
+       architecture.rib(q,seam,.013,"#97646b",24);
+      }
+      for(const x of [-1.08,1.08]){const arm=mesh(q,new T.SphereGeometry(1,14,10),"#a77579",x,.79,0);arm.scale.set(.15,.16,.49);}
       box(q, 0, 1.02, -0.42, 2.34, 0.79, 0.24, "#a7797d");
       for (let x of [-1, 1]) box(q, x, 0.27, 0, 0.12, 0.47, 0.65, wood);
     });
@@ -911,6 +898,9 @@ function sceneSet(j, unit) {
           "#a48d83",
         );
       }
+      for(let layer=0;layer<4;layer++){
+        const z=.045+layer*.026;architecture.rib(q,[[a*.09,.18,z],[a*.79,.18+layer*.012,z],[a*1.62,.34+layer*.008,z],[a*2.12,.40,z]],.014,layer%2?cream:"#c5ab85",10);
+      }
       panels.push(q);
     }
     parts = panels;
@@ -926,27 +916,6 @@ function sceneSet(j, unit) {
     markerHeight = 2.56;
   } else {
     const g = focal;
-    for (let k = 0; k < 5; k++) {
-      let q = grp(g, -2.8 + k * 0.78, 0, -0.35 + (k % 2) * 0.35);
-      form(
-        q,
-        0,
-        0,
-        0,
-        [
-          [-0.56, 0.03],
-          [-0.09, 0.35],
-          [0.31, 0.95],
-          [0.27, 0.59],
-          [0.55, 0.28],
-          [0.96, 0.2],
-          [0.93, 0],
-        ],
-        ["#718f98", "#85a8a8", "#547c85"][k % 3],
-        0.15,
-      );
-      parts.push(q);
-    }
     for (let k = 0; k < 7; k++)
       stone(
         g,
@@ -997,9 +966,12 @@ function createSpread(j){const c=chapters[j];
     const q = unit((k ? 1.45 : -1.02) + (j % 3) * 0.2, 1.68 + (k ? 0.45 : 0));
     puppets.push(puppet(q, row, 0, 0));
   });
+  const companion=supportingPlayer(j,unit);
+  if(companion)puppets.push(companion);
+  const nature=foregroundNature(j,unit);
   ground.visible = j === 0;
   return {
-    ground,model,makeEnvironment:()=>buildEnvironment(j,unit),environment:null,
+    ground,model,nature,makeEnvironment:()=>buildEnvironment(j,unit),environment:null,
     units,
     puppets,
     atmosphere,hits:entries.map(e=>e.g),entries,drawers:dressing.drawers,drawerIndex:-1,
@@ -1020,7 +992,7 @@ function releaseSpread(s){
   if(!o.isMesh)return;
   if(o.geometry!==cube)o.geometry.dispose();
   const m=o.material;
-  if(m!==paper && m!==printedSurface && !Array.from(mats.values()).includes(m)){
+  if(!o.userData.sharedFinish && m!==paper && m!==printedSurface && !Array.from(mats.values()).includes(m)){
    if(m.map && m.map!==imageTex)m.map.dispose();m.dispose();
   }
  });s.ground.removeFromParent();
@@ -1095,6 +1067,7 @@ function drawWorld(pos, dt) {
     s.environment??=s.makeEnvironment();
     s.environment.update(dt,reduced?0:worldTime);
     s.atmosphere(reduced?2.4:worldTime);
+    s.nature(reduced?2.4:worldTime,s.amount);
     s.model.update(dt,reduced?0:worldTime);
     let level = lo === hi ? 1 : i === lo ? 1 - t : t;
     for (let q of s.units) {
